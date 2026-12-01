@@ -1,5 +1,4 @@
-
-import {
+﻿import {
   ConflictException,
   Injectable,
   InternalServerErrorException,
@@ -23,17 +22,19 @@ export class AuthService {
   // =====================================
   // REGISTRO DE USUARIOS
   // =====================================
+
   async register(data: RegisterDto) {
     const email = data.email.trim().toLowerCase();
     const fullName = data.fullName.trim();
 
-    const existingUsers = await db.orm.public.User
-      .where({ email })
-      .select('id')
-      .limit(1)
-      .all();
+    const existingUser = await db.user.findUnique({
+      where: { email },
+      select: {
+        id: true,
+      },
+    });
 
-    if (existingUsers.length > 0) {
+    if (existingUser) {
       throw new ConflictException(
         'Este correo electrónico ya está registrado',
       );
@@ -45,15 +46,21 @@ export class AuthService {
     );
 
     try {
-      const user = await db.orm.public.User
-        .select('id', 'fullName', 'email', 'role')
-        .create({
+      const user = await db.user.create({
+        data: {
           fullName,
           email,
           passwordHash,
           role: 'CLIENT',
           isActive: true,
-        });
+        },
+        select: {
+          id: true,
+          fullName: true,
+          email: true,
+          role: true,
+        },
+      });
 
       return {
         message: 'Usuario registrado correctamente',
@@ -67,7 +74,7 @@ export class AuthService {
           ? error.code
           : undefined;
 
-      if (code === '23505') {
+      if (code === 'P2002' || code === '23505') {
         throw new ConflictException(
           'Este correo electrónico ya está registrado',
         );
@@ -82,23 +89,21 @@ export class AuthService {
   // =====================================
   // INICIO DE SESIÓN
   // =====================================
+
   async login(data: LoginDto) {
     const email = data.email.trim().toLowerCase();
 
-    const users = await db.orm.public.User
-      .where({ email })
-      .select(
-        'id',
-        'email',
-        'fullName',
-        'passwordHash',
-        'role',
-        'isActive',
-      )
-      .limit(1)
-      .all();
-
-    const user = users[0];
+    const user = await db.user.findUnique({
+      where: { email },
+      select: {
+        id: true,
+        email: true,
+        fullName: true,
+        passwordHash: true,
+        role: true,
+        isActive: true,
+      },
+    });
 
     if (!user || !user.isActive) {
       throw new UnauthorizedException(
@@ -140,24 +145,22 @@ export class AuthService {
   // =====================================
   // PERFIL DEL USUARIO AUTENTICADO
   // =====================================
+
   async getProfile(userId: number) {
-    const users = await db.orm.public.User
-      .where({
+    const user = await db.user.findFirst({
+      where: {
         id: userId,
         isActive: true,
-      })
-      .select(
-        'id',
-        'fullName',
-        'email',
-        'role',
-        'phone',
-        'createdAt',
-      )
-      .limit(1)
-      .all();
-
-    const user = users[0];
+      },
+      select: {
+        id: true,
+        fullName: true,
+        email: true,
+        role: true,
+        phone: true,
+        createdAt: true,
+      },
+    });
 
     if (!user) {
       throw new NotFoundException(

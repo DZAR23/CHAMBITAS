@@ -1,126 +1,220 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# CHAMBITAS - Backend
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+API REST desarrollada con NestJS, TypeScript y PostgreSQL.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+## Entorno tecnológico validado
 
-## Description
+- Node.js 24.18.0
+- npm 11.16.0
+- NestJS 12
+- PostgreSQL 17
+- Prisma CLI 7.10.1
+- Prisma Client 7.10.1
+- Prisma Adapter PG 7.10.1
+- bcrypt 6.0.0
+- Effect 3.22.5 mediante override específico
+- Vitest 4
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+## Configuración local
 
-## Project setup
+El entorno utiliza Docker y PostgreSQL.
 
-```bash
-$ npm install
-```
+Contenedor local: chambitas-postgres.
+Puerto PostgreSQL local: 5433.
+Puerto habitual del backend: 3000.
+Puerto aislado de pruebas HTTP: 3001.
 
-## Compile and run the project
+Configurar el archivo .env localmente.
 
-```bash
-# development
-$ npm run start
+Variables de entorno utilizadas:
 
-# watch mode
-$ npm run start:dev
+- DATABASE_URL
+- JWT_SECRET
+- JWT_EXPIRES_IN
+- OBSERVE_APP_KEY
+- OBSERVE_APP_SECRET
 
-# production mode
-$ npm run start:prod
-```
+No compartir los valores reales de estas variables.
 
-## Run tests
+## Instalación reproducible
 
-```bash
-# unit tests
-$ npm run test
+Ejecutar desde desarrollo/backend:
 
-# e2e tests
-$ npm run test:e2e
+    npm ci
+    npm run prisma:validate
+    npm run build
 
-# test coverage
-$ npm run test:cov
-```
+Detener previamente los procesos del backend para evitar
+bloqueos de archivos nativos en Windows.
 
-## Deployment
+El cliente Prisma se genera automáticamente antes de compilar
+y antes de ejecutar las pruebas principales.
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+## Ejecución
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+Desarrollo:
 
-```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
-```
+    npm run start:dev
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+Compilación:
 
-## Observability
+    npm run build
 
-In production applications, observability is essential for understanding how your system behaves, detecting issues early, and maintaining reliable performance.
+Ejecución del código compilado:
 
-[NestJS Observe](https://observe.nestjs.com) automatically instruments your NestJS application, giving you deep visibility into your system with minimal setup:
+    npm run start:prod
 
-- **Distributed tracing:** Follow requests across services and understand how they flow through your system.
-- **Waterfall analysis:** Visualize request execution and identify slow operations, bottlenecks, and unexpected delays.
-- **Performance analysis:** Analyze application performance in real time and quickly pinpoint areas that need optimization.
-- **Metrics:** Track key application and infrastructure metrics to understand system health and performance trends.
-- **Logging:** Centralize and correlate logs with traces and other telemetry to make debugging easier.
-- **Error tracking:** Detect errors quickly and investigate their root causes with the surrounding context.
-- **SLA monitoring:** Track service-level objectives and identify when your application is approaching or exceeding defined thresholds.
-- **Alarms and alerts:** Set up alerts for critical errors, performance degradation, SLA violations, and other anomalies so your team can react quickly.
+Para ejecutar el código compilado, proporcionar las variables
+de entorno necesarias.
 
-This project is already instrumented. To connect it, run this and approve the code it prints at [observe.nestjs.com/link](https://observe.nestjs.com/link) - signing up for free if you have no account:
+## Prisma y migraciones
 
-```bash
-$ npx @nestjs/observe link
-```
+La fuente oficial del esquema es:
 
-It writes the app key and secret into `.env` and makes every `nest start` script (`start`, `start:dev`, `start:debug`) load it. In production, set `OBSERVE_APP_KEY` and `OBSERVE_APP_SECRET` in the environment instead.
+    prisma/schema.prisma
 
-Or do it by hand: create an application and an API key at [observe.nestjs.com](https://observe.nestjs.com), and set the pair as `OBSERVE_APP_KEY` and `OBSERVE_APP_SECRET` in the environment the app runs in.
+Configuración:
 
-The free plan needs no payment details and covers 300,000 events a month. You can also browse the [live demo](https://www.observe-demo.nestjs.com/dashboard) first - the whole dashboard over a busy service's data, with nothing to install.
+    prisma.config.ts
 
-## Resources
+Migraciones oficiales:
 
-Check out a few resources that may come in handy when working with NestJS:
+    prisma/migrations/
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Auto-instrument your application with [NestJS Observe](https://observe.nestjs.com). Distributed tracing, metrics, and logging made easy. Error tracking and performance monitoring for your NestJS applications.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+Cliente generado:
 
-## Support
+    src/generated/prisma/
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+El cliente generado no se registra en Git.
 
-## Stay in touch
+Comandos disponibles:
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+    npm run prisma:validate
+    npm run prisma:generate
+    npm run prisma:format
+    npx --no-install prisma migrate status
 
-## License
+La migración inicial es 0001_initial_baseline.
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+Para aplicar migraciones pendientes en una base autorizada:
+
+    npx --no-install prisma migrate deploy
+
+Verificar siempre la base de destino antes de aplicar cambios.
+
+No ejecutar migrate reset, db push ni migrate dev sobre bases
+con información que deba conservarse.
+
+## Arquitectura de acceso a datos
+
+Prisma Client gestiona las operaciones generales.
+
+El motor de propuestas utiliza transacciones PostgreSQL
+mediante pg, bloqueos de filas y validaciones de concurrencia.
+
+La conexión Prisma dispone de gestión del ciclo de vida
+integrada con NestJS.
+
+## Funcionalidades actuales
+
+### Autenticación
+
+- POST /auth/register
+- POST /auth/login
+- GET /auth/me
+
+### Trabajos
+
+- POST /jobs
+- GET /jobs
+- GET /jobs/mine
+- GET /jobs/:id
+
+### Trabajadores
+
+- POST /workers/profile
+- GET /workers
+- GET /workers/me
+- PATCH /workers/me
+- GET /workers/:id
+
+### Propuestas
+
+- POST /proposals
+- GET /proposals/mine
+- GET /proposals/job/:jobId
+- PATCH /proposals/:id/accept
+- PATCH /proposals/:id/reject
+
+## Pruebas automatizadas
+
+Pruebas ordinarias:
+
+    npm run test
+
+Pruebas unitarias y transaccionales en PowerShell:
+
+    $env:CHAMBITAS_INTEGRATION_TEST = "1"
+    try {
+        npm run test
+    } finally {
+        Remove-Item Env:CHAMBITAS_INTEGRATION_TEST -ErrorAction SilentlyContinue
+    }
+
+Las pruebas transaccionales actuales utilizan exclusivamente
+la base local chambitas_restore_20261127162236.
+
+No cambiar su destino a una base de producción.
+
+## Bases locales
+
+- chambitas_db: base principal de desarrollo.
+- chambitas_restore_20261127162236: restauración y pruebas
+  transaccionales.
+- chambitas_baseline_test: validación de migraciones desde cero
+  y pruebas HTTP aisladas.
+
+## Validación técnica - 2026-12-01
+
+- Instalación limpia mediante npm ci: aprobada.
+- Compilación: aprobada.
+- Regeneración de Prisma: aprobada.
+- Pruebas automatizadas: 23 de 23.
+- Pruebas HTTP negativas: 16 de 16 verificadas.
+- Controles de integridad SQL: 30 de 30.
+- Migración inicial aplicada en las tres bases locales.
+- npm audit: cero vulnerabilidades reportadas.
+- npm audit --omit=dev: cero vulnerabilidades reportadas.
+
+Estos resultados corresponden al entorno y versiones evaluados.
+No constituyen una certificación de seguridad para producción.
+
+## Observabilidad
+
+El backend conserva la integración con NestJS Observe.
+
+Las credenciales deben mantenerse en variables de entorno.
+Revisar la privacidad de la telemetría antes del lanzamiento.
+
+## Limitaciones conocidas
+
+- Identidad avanzada y permisos contextuales pendientes.
+- El estado IN_PROGRESS se asigna actualmente al aceptar
+  una propuesta.
+- Los importes todavía utilizan representación Float.
+- Agenda, comisiones y pagos pendientes de implementación.
+- Gestión avanzada de sesiones pendiente.
+- Despliegue público y seguridad de producción pendientes.
+
+## Seguridad
+
+- No registrar archivos .env.
+- No compartir tokens ni contraseñas reales.
+- No ejecutar npm audit fix --force sin revisión.
+- Mantener las versiones aprobadas de Prisma.
+- Revisar los permisos de scripts de instalación.
+- Mantener respaldos antes de migraciones.
+
+## Proyecto
+
+CHAMBITAS - HOKYRA.

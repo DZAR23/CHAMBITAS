@@ -1,0 +1,74 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
+  moduleFormat = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique(map: "User_email_key")
+  passwordHash String
+  fullName     String
+  phone        String?
+  role         String   @default("CLIENT")
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt    DateTime @updatedAt @db.Timestamptz(3)
+
+  workerProfile WorkerProfile?
+  jobs          Job[]
+  proposals     Proposal[]
+}
+
+model WorkerProfile {
+  id          Int     @id @default(autoincrement())
+  userId      Int     @unique(map: "WorkerProfile_userId_key")
+  description String?
+  experience  String?
+  city        String  @default("Trujillo")
+  isAvailable Boolean @default(true)
+
+  user User @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "WorkerProfile_userId_fkey")
+}
+
+model Job {
+  id          Int      @id @default(autoincrement())
+  title       String
+  description String
+  category    String
+  budget      Float?   @db.DoublePrecision
+  city        String   @default("Trujillo")
+  status      String   @default("OPEN")
+  clientId    Int
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @db.Timestamptz(3)
+
+  client User @relation(fields: [clientId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "Job_clientId_fkey")
+
+  proposals Proposal[]
+
+  @@index([clientId], map: "Job_clientId_idx_153a9a49")
+}
+
+model Proposal {
+  id        Int      @id @default(autoincrement())
+  jobId     Int
+  workerId  Int
+  message   String?
+  amount    Float    @db.DoublePrecision
+  status    String   @default("PENDING")
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+
+  job Job @relation(fields: [jobId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "Proposal_jobId_fkey")
+
+  worker User @relation(fields: [workerId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "Proposal_workerId_fkey")
+
+  @@unique([jobId, workerId], map: "Proposal_jobId_workerId_key")
+  @@index([jobId], map: "Proposal_jobId_idx_623c8f77")
+  @@index([workerId], map: "Proposal_workerId_idx_0b8f3a7c")
+}

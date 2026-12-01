@@ -1,5 +1,4 @@
-
-import {
+﻿import {
   ForbiddenException,
   Injectable,
   NotFoundException,
@@ -11,6 +10,16 @@ import type { CreateProposalDto } from './dto/create-proposal.dto.js';
 
 import { ProposalTransactionService } from './proposal-transaction.service.js';
 
+const proposalSelect = {
+  id: true,
+  jobId: true,
+  workerId: true,
+  message: true,
+  amount: true,
+  status: true,
+  createdAt: true,
+} as const;
+
 @Injectable()
 export class ProposalsService {
   constructor(
@@ -18,9 +27,9 @@ export class ProposalsService {
       ProposalTransactionService,
   ) {}
 
-  // ==========================================
+  // =====================================
   // CREAR PROPUESTA
-  // ==========================================
+  // =====================================
 
   async create(
     workerId: number,
@@ -30,40 +39,35 @@ export class ProposalsService {
       .createProposal(workerId, data);
   }
 
-  // ==========================================
+  // =====================================
   // CONSULTAR MIS PROPUESTAS
-  // ==========================================
+  // =====================================
 
   async findMine(workerId: number) {
-    return db.orm.public.Proposal
-      .where({ workerId })
-      .select(
-        'id',
-        'jobId',
-        'workerId',
-        'message',
-        'amount',
-        'status',
-        'createdAt',
-      )
-      .all();
+    return db.proposal.findMany({
+      where: { workerId },
+      select: proposalSelect,
+    });
   }
 
-  // ==========================================
+  // =====================================
   // CONSULTAR PROPUESTAS DE UNA CHAMBA
-  // ==========================================
+  // =====================================
 
   async findByJob(
     jobId: number,
     clientId: number,
   ) {
-    const jobs = await db.orm.public.Job
-      .where({ id: jobId })
-      .select('id', 'clientId', 'status')
-      .limit(1)
-      .all();
-
-    const job = jobs[0];
+    const job = await db.job.findUnique({
+      where: {
+        id: jobId,
+      },
+      select: {
+        id: true,
+        clientId: true,
+        status: true,
+      },
+    });
 
     if (!job) {
       throw new NotFoundException(
@@ -77,23 +81,15 @@ export class ProposalsService {
       );
     }
 
-    return db.orm.public.Proposal
-      .where({ jobId })
-      .select(
-        'id',
-        'jobId',
-        'workerId',
-        'message',
-        'amount',
-        'status',
-        'createdAt',
-      )
-      .all();
+    return db.proposal.findMany({
+      where: { jobId },
+      select: proposalSelect,
+    });
   }
 
-  // ==========================================
+  // =====================================
   // ACEPTAR PROPUESTA
-  // ==========================================
+  // =====================================
 
   async accept(
     id: number,
@@ -103,9 +99,9 @@ export class ProposalsService {
       .acceptProposal(id, clientId);
   }
 
-  // ==========================================
+  // =====================================
   // RECHAZAR PROPUESTA
-  // ==========================================
+  // =====================================
 
   async reject(
     id: number,
